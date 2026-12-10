@@ -7,7 +7,9 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "dist:win:dir": "electron-builder --win --x64 --dir",
+    "dist:win:setup": "electron-builder --win --x64"
   },
   "dependencies": {
     "@codemirror/lang-css": "6.3.1",
@@ -27,10 +29,24 @@
   "build": {
     "appId": "dev.spirtcode.desktop",
     "productName": "SpirtCode",
-    "directories": { "output": "dist" },
-    "files": ["src/**/*", "dist-renderer/**/*", "package.json"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "dist-renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "artifactName": "SpirtCode-Setup.exe"
     },
     "nsis": {
@@ -39,6 +55,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "deleteAppDataOnUninstall": false
-    }
+    },
+    "icon": "assets/spirtcode.ico"
   }
 }
