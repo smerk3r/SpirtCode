@@ -1,5 +1,5 @@
 #define MyAppName "SpirtCode"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "smerk3r"
 #define MyAppExeName "SpirtCode.exe"
 
