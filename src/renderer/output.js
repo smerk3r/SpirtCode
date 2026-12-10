@@ -1,0 +1,1 @@
+const out = document.getElementById("output"); window.spirt.onOutputChunk(chunk => { out.textContent += chunk; }); window.spirt.onOutput(data => { if (data.output && !out.textContent) out.textContent = data.output; document.getElementById("exit").textContent = data.code === 0 ? "Process finished successfully." : "Process exited with code " + data.code; });
