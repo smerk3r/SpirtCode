@@ -16,7 +16,7 @@ function makeWindow(options = {}) {
     backgroundColor: "#11131c",
     autoHideMenuBar: true,
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
+      ...(options.preload === false ? {} : { preload: path.join(__dirname, "preload.js") }),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true
@@ -77,7 +77,7 @@ ipcMain.handle("file:new", async () => {
 ipcMain.handle("run:code", async (_event, data) => {
   const ext = data.language;
   if (ext === "html" || ext === "css") {
-    const preview = makeWindow({ width: 1000, height: 720, title: "SpirtCode — Preview" });
+    const preview = makeWindow({ width: 1000, height: 720, title: "SpirtCode — Preview", preload: false });
     if (ext === "html") {
       const temp = path.join(app.getPath("temp"), "spirtcode-preview.html");
       await fs.writeFile(temp, data.code, "utf8");
@@ -110,17 +110,25 @@ ipcMain.handle("run:code", async (_event, data) => {
     return { started: false };
   }
   const outputWindow = makeWindow({ width: 850, height: 560, title: "SpirtCode — " + (isPython ? "Python" : "JavaScript") + " output" });
-  outputWindow.loadFile(path.join(__dirname, "renderer", "output.html"));
   let output = "";
+  let pageReady = false;
+  let finalResult = null;
+  outputWindow.webContents.once("did-finish-load", () => {
+    pageReady = true;
+    if (output) outputWindow.webContents.send("output-chunk", output);
+    if (finalResult) outputWindow.webContents.send("output-data", finalResult);
+  });
+  outputWindow.loadFile(path.join(__dirname, "renderer", "output.html"));
   let settled = false;
   const finish = (code, errorText = "") => {
     if (settled) return;
     settled = true;
-    if (outputWindow && !outputWindow.isDestroyed()) outputWindow.webContents.once("did-finish-load", () => outputWindow.webContents.send("output-data", { output, error: errorText, code }));
+    finalResult = { output, error: errorText, code };
+    if (pageReady && outputWindow && !outputWindow.isDestroyed()) outputWindow.webContents.send("output-data", finalResult);
     if (code !== 0) sendError("Script error", errorText || output || "The program exited with code " + code);
   };
-  child.stdout.on("data", chunk => { output += chunk.toString(); if (outputWindow && !outputWindow.isDestroyed()) outputWindow.webContents.send("output-chunk", chunk.toString()); });
-  child.stderr.on("data", chunk => { const s = chunk.toString(); output += s; if (outputWindow && !outputWindow.isDestroyed()) outputWindow.webContents.send("output-chunk", s); });
+  child.stdout.on("data", chunk => { const s = chunk.toString(); output += s; if (pageReady && outputWindow && !outputWindow.isDestroyed()) outputWindow.webContents.send("output-chunk", s); });
+  child.stderr.on("data", chunk => { const s = chunk.toString(); output += s; if (pageReady && outputWindow && !outputWindow.isDestroyed()) outputWindow.webContents.send("output-chunk", s); });
   child.on("error", err => finish(1, err.message));
   child.on("close", code => finish(code ?? 1, code === 0 ? "" : output));
   const timeout = setTimeout(() => { child.kill(); finish(124, "Execution stopped: 30-second time limit reached."); }, 30000);
