@@ -85,7 +85,7 @@ ipcMain.handle("run:code", async (_event, data) => {
       await fs.writeFile(temp, data.code, "utf8");
       await preview.loadFile(temp);
     } else {
-      const html = `<!doctype html><html><head><meta charset="utf-8"><style>${data.code.replace(/<\\/style/gi, "")}</style></head><body><h1>CSS Preview</h1><p>Edit your CSS and run again to refresh this preview.</p><button>Example button</button></body></html>`;
+      const html = `<!doctype html><html><head><meta charset="utf-8"><style>${data.code.replace(/<\/style/gi, "")}</style></head><body><h1>CSS Preview</h1><p>Edit your CSS and run again to refresh this preview.</p><button>Example button</button></body></html>`;
       const temp = path.join(app.getPath("temp"), "spirtcode-preview.html");
       await fs.writeFile(temp, html, "utf8");
       await preview.loadFile(temp);
