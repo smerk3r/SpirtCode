@@ -13,6 +13,7 @@ function makeWindow(options = {}) {
     minWidth: 760,
     minHeight: 520,
     title: options.title || "SpirtCode",
+    icon: path.join(app.getAppPath(), "assets", "spirtcode.ico"),
     backgroundColor: "#11131c",
     autoHideMenuBar: true,
     webPreferences: {
@@ -39,6 +40,7 @@ function createMainWindow() {
 }
 
 app.whenReady().then(() => {
+  if (process.platform === "win32") app.setAppUserModelId("dev.spirtcode.desktop");
   Menu.setApplicationMenu(null);
   createMainWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createMainWindow(); });
