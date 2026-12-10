@@ -1,7 +1,7 @@
 {
   "name": "spirtcode",
   "version": "1.0.0",
-  "description": "Glass-style desktop code editor for Python, JavaScript, HTML and CSS",
+  "description": "Glass-style desktop code editor for Python, HTML and CSS",
   "main": "src/main.js",
   "author": "smerk3r",
   "license": "MIT",
@@ -14,7 +14,6 @@
   "dependencies": {
     "@codemirror/lang-css": "6.3.1",
     "@codemirror/lang-html": "6.4.9",
-    "@codemirror/lang-javascript": "6.2.2",
     "@codemirror/lang-python": "6.2.1",
     "@codemirror/theme-one-dark": "6.1.2",
     "@codemirror/view": "6.36.5",
