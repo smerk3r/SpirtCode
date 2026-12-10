@@ -1,0 +1,1 @@
+window.spirt.onError(data => { document.getElementById("title").textContent = data.title; document.getElementById("message").textContent = data.message; });
