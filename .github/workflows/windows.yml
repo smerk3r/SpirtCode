@@ -16,15 +16,34 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install dependencies
+          cache: npm
+      - name: Setup Python for icon generation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install icon generator
+        run: python -m pip install --upgrade pillow
+      - name: Generate SpirtCode icon
+        run: python scripts/generate_icon.py
+      - name: Install Node dependencies
         run: npm install
       - name: Build renderer
         run: npx vite build
+      - name: Build unpacked Windows app
+        run: npm run dist:win:dir
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
       - name: Build Windows installer
-        run: npm run dist
+        shell: pwsh
+        run: '& "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe" installer/SpirtCode.iss'
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
           name: SpirtCode-Windows-Setup
-          path: dist/SpirtCode-Setup.exe
+          path: release/SpirtCode-Setup.exe
           if-no-files-found: error
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/SpirtCode-Setup.exe
